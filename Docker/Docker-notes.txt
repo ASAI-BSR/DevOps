@@ -1,8 +1,4 @@
 Docker Architecture
-
-Draw this on board.
-
-Plain Text
 Developer
 |
 Docker Client
@@ -16,9 +12,6 @@ Docker Containers
 
 Docker Workflow 
 
-Show this flow.
-
-Plain Text
 Developer
 |
 Build Image
@@ -32,8 +25,6 @@ Pull Image
 Run Container
 
 Real DevOps Pipeline:
-
-Plain Text
 Git
 |
 Maven Build
