@@ -38,3 +38,249 @@ Docker Hub
 Docker Container
 
 Relate it to the Tomcat WAR deployment project you've already been teaching.
+
+
+
+
+1. Docker Information
+Check Docker Version
+
+docker --version
+Detailed Version Information
+
+docker version
+Docker System Information
+
+docker info
+
+2. Image Commands
+Search Image
+
+docker search nginx
+Download Image
+
+docker pull nginx
+List Images
+
+docker images
+
+or
+
+
+docker image ls
+Remove Image
+
+docker rmi nginx
+ 
+Remove Multiple Images
+
+docker rmi image1 image2
+
+
+3. Container Commands
+Create and Run Container
+
+docker run nginx
+Run Container in Background
+
+docker run -d nginx
+Run Container with Name
+
+docker run -d --name mynginx nginx
+Run with Port Mapping
+
+docker run -d -p 8080:80 nginx
+Run with Name and Port
+
+docker run -d --name mynginx -p 8080:80 nginx
+
+4. Container Listing
+Show Running Containers
+
+docker ps
+Show All Containers
+
+docker ps -a
+Latest Container
+
+docker ps -l
+
+5. Container Lifecycle
+Start Container
+
+docker start mynginx
+Stop Container
+
+docker stop mynginx
+Restart Container
+
+docker restart mynginx
+Pause Container
+
+docker pause mynginx
+Unpause Container
+
+docker unpause mynginx
+Kill Container
+
+docker kill mynginx
+
+6. Remove Containers
+Remove Stopped Container
+
+docker rm mynginx
+ 
+Force Remove Running Container
+
+docker rm -f mynginx
+Remove All Stopped Containers
+
+docker container prune
+7. Logs
+
+View Logs
+
+docker logs mynginx
+Live Logs
+
+docker logs -f mynginx
+Last 50 Log Lines
+
+docker logs --tail 50 mynginx
+
+8. Execute Commands Inside Container
+
+Login to Container
+
+docker exec -it mynginx bash
+
+or
+
+
+docker exec -it mynginx sh
+Run Single Command
+
+docker exec mynginx ls /
+9. Inspect Container
+
+Detailed Container Information
+
+docker inspect mynginx
+Container Processes
+
+docker top mynginx
+Resource Usage
+
+docker stats
+10. Dockerfile Commands
+Build Image
+
+docker build -t myapp:v1 .
+Build Without Cache
+
+docker build --no-cache -t myapp:v1 .
+
+11. Volume Commands
+
+
+Create Volume
+
+docker volume create myvolume
+List Volumes
+
+docker volume ls
+Inspect Volume
+
+docker volume inspect myvolume
+Delete Volume
+
+docker volume rm myvolume
+
+
+12. Network Commands
+List Networks
+
+docker network ls
+Create Network
+
+docker network create mynetwork
+Inspect Network
+
+docker network inspect mynetwork
+Remove Network
+
+docker network rm mynetwork
+
+
+13. Save and Load Images
+Save Image
+docker save -o nginx.tar nginx
+Load Image
+docker load -i nginx.tar
+
+14. Docker Hub Commands
+Login
+
+docker login
+Tag Image
+
+docker tag myapp:v1 gaurav/myapp:v1
+Push Image
+
+docker push gaurav/myapp:v1
+15. Cleaning Docker Environment
+Remove Unused Objects
+
+docker system prune
+Remove Everything Unused
+
+docker system prune -a
+Check Disk Usage
+docker system df
+
+
+
+Top 20 Commands 
+
+
+docker --version
+docker info
+docker search nginx
+docker pull nginx
+docker images
+docker run nginx
+docker run -d nginx
+docker run -d -p 8080:80 nginx
+docker ps
+docker ps -a
+docker stop container
+docker start container
+docker restart container
+docker rm container
+docker rmi image
+docker logs container
+docker exec -it container bash
+docker inspect container
+docker build -t app:v1 .
+docker system prune
+
+
+Recommended Lab Commands
+
+
+docker pull nginx
+docker images
+ 
+docker run -d --name nginx1 -p 8080:80 nginx
+ 
+docker ps
+ 
+docker logs nginx1
+ 
+docker exec -it nginx1 bash
+ 
+docker stop nginx1
+ 
+docker start nginx1
+ 
+docker rm -f nginx1
