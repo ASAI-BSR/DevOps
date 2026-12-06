@@ -284,3 +284,7 @@ docker stop nginx1
 docker start nginx1
  
 docker rm -f nginx1
+
+
+
+docker build -t tomcat-app .
