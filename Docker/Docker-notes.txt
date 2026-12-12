@@ -288,3 +288,42 @@ docker rm -f nginx1
 
 
 docker build -t tomcat-app .
+
+docker run -d --name tomcat-app -p 8099:8080 tomcat-app
+
+
+
+
+===========================Docker file with tomcat base image ==========
+FROM tomcat:9.0
+
+COPY student-demo-app.war /usr/local/tomcat/webapps/student-demo-app.war
+
+EXPOSE 8080
+
+=======================================================================
+
+
+# Login
+docker login
+Reference : 
+docker login -u gpsharma1100
+
+
+# Check image
+docker images
+
+# Tag image
+docker tag myapp:v1 gauravdevops/myapp:v1
+
+# Push image
+docker push gauravdevops/myapp:v1
+
+
+========================= Pull the docker images and create container == 
+docker pull gpsharma1100/asai:centos-image-with-tomcat9
+
+docker run -d --name centos-tomcat9 -p 8090:8080 gpsharma1100/asai:centos-image-with-tomcat9
+
+http://localhost:8090/student-demo-app/  
+==================================================================
