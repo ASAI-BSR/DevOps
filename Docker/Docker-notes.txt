@@ -326,4 +326,884 @@ docker pull gpsharma1100/asai:centos-image-with-tomcat9
 docker run -d --name centos-tomcat9 -p 8090:8080 gpsharma1100/asai:centos-image-with-tomcat9
 
 http://localhost:8090/student-demo-app/  
-==================================================================
+=======================================  Docker Volume ===========================
+
+
+ Docker Volume (Data Persistence)
+Why Docker Volume?
+By default, container data is lost when the container is deleted.
+Example:
+docker run -it centos
+Create a file:
+echo "Hello Docker" > /data/test.txt
+Exit and remove container:
+docker rm -f container_id
+
+Start a new container:
+docker run -it centos
+The file is gone.
+
+Solution: Docker Volume
+Volumes store data outside containers.
+Create Volume
+docker volume create myvolume
+Check:
+docker volume ls
+Mount Volume
+docker run -it \
+-v myvolume:/app/data \
+centos
+
+Create file:
+
+echo "Docker Volume Demo" > /app/data/demo.txt
+
+Delete container and create new one using same volume.
+
+File will still exist.
+
+Bind Mount
+
+Mount host directory into container.
+
+Host:
+
+C:\DockerData
+
+Run:
+
+docker run -it \
+-v C:\DockerData:/data \
+centos
+
+Container can read and write directly to host folder.
+
+Volume Commands
+
+Create:
+
+docker volume create myvol
+
+List:
+
+docker volume ls
+
+Inspect:
+
+docker volume inspect myvol
+
+Remove:
+
+docker volume rm myvol
+
+Remove unused:
+
+docker volume prune
+Interview Questions
+Q1: What happens to container data after container deletion?
+
+Data is lost unless stored in a volume or bind mount.
+
+Q2: Difference between Volume and Bind Mount?
+Volume	Bind Mount
+Docker managed	Host managed
+Better portability	Direct host access
+Safer	More flexible
+Q3: Where are Docker volumes stored?
+
+Linux:
+
+/var/lib/docker/volumes
+Hands-on Lab
+Step 1
+
+Create volume:
+
+docker volume create studentdata
+Step 2
+
+Run container:
+
+docker run -it --name c1 \
+-v studentdata:/opt/data \
+centos
+Step 3
+
+Create file:
+
+echo "DevOps Batch" > /opt/data/info.txt
+Step 4
+
+Delete container:
+
+docker rm -f c1
+Step 5
+
+Run new container:
+
+docker run -it --name c2 \
+-v studentdata:/opt/data \
+centos
+Step 6
+
+Verify:
+
+cat /opt/data/info.txt
+
+Output:
+
+DevOps Batch
+
+Data persists.
+
+
+
+
+============================= Docker Networking===================================
+
+
+
+Docker Networking:
+
+1. What is Docker Networking?
+
+Docker Networking is a mechanism that allows Docker containers to communicate with each other, with the host machine and with external networks such as the internet.
+
+Real-life example
+
+Imagine you have three applications running inside three Docker containers.
+
+Container 1: Apache web server
+Container 2: Tomcat application server
+Container 3: MySQL database server
+
+Suppose:
+
+A user opens a website.
+Apache forwards a request to Tomcat.
+Tomcat requests information from MySQL.
+MySQL returns the information.
+The website displays the result.
+
+For this communication to happen, the containers need networking.
+
+Simple definition for students:
+
+Docker Networking is like connecting multiple computers through a network. Instead of connecting physical computers, Docker connects containers.
+
+2. Why Do We Need Docker Networking?
+
+Consider two containers:
+
+Container 1:
+
+Running Apache HTTPD
+Listening on port 80
+
+Container 2:
+
+Running Tomcat
+Listening on port 8080
+
+Now imagine Apache needs to communicate with Tomcat.
+
+How will Container 1 communicate with Container 2?
+
+This is where Docker Networking comes into the picture.
+
+Docker Networking helps with:
+
+Container-to-container communication.
+Container-to-internet communication.
+Host-to-container communication.
+Communication between containers running on different Docker hosts.
+Network isolation between applications.
+
+
+3. Types of Docker Networks
+
+Docker supports several network drivers.
+
+For beginners, focus on these four:
+
+Network type	Purpose
+Bridge	Communication between containers on the same Docker host
+Host	Container shares the host's network
+None	Container has networking disabled
+Overlay	Communication across multiple Docker hosts
+
+Docker also supports Macvlan and IPvlan networking.
+
+Let's understand each type.
+
+4. Bridge Network (Most Important)
+
+Bridge is Docker's default network driver.
+
+Imagine you have one computer running Docker.
+
+Inside Docker, you create three containers:
+
+Container A
+Container B
+Container C
+
+All three containers can be attached to the same bridge network.
+
+They can then communicate with one another.
+
+Example
+
+First, display available Docker networks:
+
+docker network ls
+
+You will typically see:
+
+NETWORK ID     NAME      DRIVER
+xxxxxxxx       bridge    bridge
+xxxxxxxx       host      host
+xxxxxxxx       none      null
+
+Notice the bridge network.
+
+Docker creates this network automatically.
+
+Practical demonstration
+
+Step 1: Create two containers
+
+docker run -dit --name container1 centos:7 sh
+docker run -dit --name container2 centos:7 sh
+
+Both containers will normally connect to Docker's default bridge network.
+
+Step 2: Check their IP addresses
+
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' container1
+
+Example output:
+
+172.17.0.2
+
+Check Container 2:
+
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' container2
+
+Example:
+
+172.17.0.3
+
+These IP addresses are examples. Actual addresses depend on your Docker configuration.
+
+Step 3: Test communication
+
+Enter Container 1:
+
+docker exec -it container1 sh
+
+Run:
+
+ping -c 4 172.17.0.3
+
+If networking is working, you should receive ping responses.
+
+Explain to students:
+
+Both containers are connected to the same virtual network, so they can communicate using their internal IP addresses.
+
+5. Custom Bridge Network
+
+This is extremely important for real DevOps projects.
+
+Instead of using Docker's default bridge network, we can create our own network.
+
+Why create a custom network?
+
+Suppose we have:
+
+Frontend container
+Backend container
+Database container
+
+We want all three containers to communicate with one another using container names.
+
+User-defined bridge networks support automatic container-name resolution.
+
+Practical demonstration
+
+Step 1: Create a network
+
+docker network create mynetwork
+
+Step 2: Verify
+
+docker network ls
+
+You should see:
+
+mynetwork    bridge
+ 
+
+Step 3: Create Container 1
+
+docker run -dit --name web1 --network mynetwork centos:7 sh
+
+Step 4: Create Container 2
+
+docker run -dit --name web2 --network mynetwork centos:7 sh
+
+Step 5: Test communication
+
+docker exec -it web1 sh
+
+Inside Container 1:
+
+ping -c 4 web2
+
+Notice something interesting!
+
+We are using:
+
+ping web2
+
+Instead of:
+
+ping 172.18.0.3
+
+Why?
+
+Because Docker provides automatic DNS-based name resolution on user-defined bridge networks.
+
+This is one of the most useful concepts in Docker Networking.
+
+6. Host Network
+
+In host networking, the container uses the Docker host's networking directly rather than having an isolated network stack.
+
+Example on a supported Docker installation:
+
+docker run -dit --network host --name webserver nginx
+
+With host networking, traditional -p port publishing is not used.
+
+Important for your Windows 11 classes: Docker Desktop runs Linux containers inside a Linux virtual machine. Host networking has platform-specific requirements, so enable the supported host-networking option in Docker Desktop before attempting this demonstration.
+
+For beginners, explain host networking conceptually before demonstrating it.
+
+7. None Network
+
+What if we want a container without external networking?
+
+We can use the none network.
+
+Example:
+
+docker run -dit --name isolated --network none centos:7 sh
+
+Enter the container:
+
+docker exec -it isolated sh
+
+Try:
+
+ping -c 4 8.8.8.8
+
+The connection should fail.
+
+Why?
+
+Because the none driver isolates the container from other containers and external networks.
+
+This is useful for workloads that do not require network communication.
+
+8. Overlay Network
+
+Imagine you have two Docker servers.
+
+Docker Server 1:
+
+Container A
+Container B
+
+Docker Server 2:
+
+Container C
+Container D
+
+How can containers on different servers communicate?
+
+One solution is an overlay network.
+
+Overlay networking connects Docker environments across hosts and is commonly associated with Docker Swarm.
+
+For your beginner class, explaining the concept is sufficient. You can demonstrate it later when teaching Docker Swarm.
+
+9. Docker Networking vs Port Mapping
+
+Students often get confused between these concepts.
+
+Let's understand the difference.
+
+Docker Networking
+
+Enables containers to communicate over connected networks.
+
+Port Mapping
+
+Makes a service running inside a container accessible through a port on the Docker host.
+
+Example:
+
+docker run -d --name apache -p 8080:80 httpd
+
+Here:
+
+8080 is the host port.
+80 is the container port.
+
+Open your browser:
+
+http://localhost:8080
+
+You should see the Apache default webpage.
+
+Remember:
+
+-p 8080:80 means requests sent to host port 8080 are forwarded to container port 80.
+
+The container still runs its web service on port 80.
+
+10. Important Docker Networking Commands
+Command	Description
+docker network ls	List networks
+docker network create mynet	Create a network
+docker network inspect mynet	View network details
+docker network connect mynet web1	Connect an existing container
+docker network disconnect mynet web1	Disconnect a container
+docker network rm mynet	Remove a network
+docker network prune	Remove unused networks
+
+
+
+
+================================= Docker Compose  ==============================================
+
+
+
+1. What is Docker Compose?
+
+Docker Compose is a tool used to create, run and manage multiple Docker containers using a single YAML configuration file.
+
+Instead of running multiple docker run commands, we can define all our containers in one file and start them with one command.
+
+docker compose up -d
+
+Docker Compose also manages application services, networks and volumes.
+
+Simple definition for students
+
+Docker runs containers.
+
+Docker Compose manages multiple related containers together.
+
+2. Why Do We Need Docker Compose?
+
+Imagine you are developing an e-commerce application.
+
+Your application requires:
+
+Frontend: Nginx
+Backend: Java application
+Database: MySQL
+
+Each component runs in a separate container.
+
+Without Docker Compose
+
+You might start each container manually.
+
+Start MySQL:
+
+docker run -d --name database \
+-e MYSQL_ROOT_PASSWORD=root123 \
+mysql:8.0
+
+Start backend:
+
+docker run -d --name backend my-java-app
+
+Start frontend:
+
+docker run -d -p 8080:80 --name frontend nginx
+ 
+
+Now imagine managing 10 or 20 containers!
+
+You would also need to configure networking, environment variables, dependencies and persistent storage.
+
+Important: These commands demonstrate starting containers, but they do not configure communication between the application components.
+
+With Docker Compose
+
+Create one configuration file:
+
+compose.yaml
+
+Then execute:
+
+docker compose up -d
+
+Docker Compose creates and starts the services defined in the file.
+
+Explain to students:
+
+Docker Compose makes multi-container application management easier.
+
+3. Real-Life Example of Docker Compose
+
+Imagine a restaurant.
+
+It has:
+
+Chef: Prepares food
+Waiter: Serves customers
+Cashier: Handles payments
+
+All three work together to operate the restaurant.
+
+Similarly, an application might have:
+
+Nginx container: Frontend
+Tomcat container: Backend
+MySQL container: Database
+
+Each container performs a specific task.
+
+Docker Compose acts like a restaurant manager, coordinating the different services.
+
+4. Docker vs Docker Compose
+Docker	Docker Compose
+Runs individual containers	Manages multiple related containers
+Uses docker run	Uses docker compose up
+Containers can be configured individually	Services are defined together
+Suitable for simple standalone workloads	Especially useful for multi-container applications
+
+Docker Compose uses a YAML configuration, and each service can have its own image, ports, environment variables and other settings.
+
+5. What Is a Docker Compose YAML File?
+
+Docker Compose uses a configuration file, commonly named:
+
+compose.yaml
+
+Older projects may use:
+
+docker-compose.yml
+ 
+
+Both naming conventions are supported.
+
+YAML is a human-readable configuration format.
+
+Important: YAML indentation matters. Use spaces rather than tabs.
+
+6. Practical Example 1: Run Nginx Using Docker Compose
+
+Let's start with a single container to understand the syntax.
+
+Step 1: Create a directory
+mkdir compose-demo
+cd compose-demo
+Step 2: Create the Compose file
+vi compose.yaml
+
+Add:
+
+services:
+  webserver:
+    image: nginx:latest
+    container_name: nginx-server
+    ports:
+      - "8080:80"
+Step 3: Understand the YAML file
+
+services:
+
+Defines the services managed by Docker Compose.
+
+webserver:
+
+The service name.
+
+image: nginx:latest
+
+Tells Docker to use the Nginx image.
+
+container_name: nginx-server
+
+Specifies the container name.
+
+ports:
+
+Maps host ports to container ports.
+
+ports:
+  - "8080:80"
+
+Here:
+
+8080: Host machine port
+80: Container port
+Step 4: Start the container
+docker compose up -d
+
+Explanation:
+
+up: Creates and starts the services.
+-d: Runs containers in detached mode.
+Step 5: Check running containers
+docker ps
+
+Or:
+
+docker compose ps
+Step 6: Open the application
+
+Open your browser:
+
+http://localhost:8080
+
+You should see the Nginx welcome page.
+
+Step 7: Stop and remove the application
+docker compose down
+
+This stops and removes the project's containers and default networks.
+
+7. Practical Example 2: Run Multiple Containers
+
+Now let's demonstrate the real advantage of Docker Compose.
+
+Requirement:
+
+Run two web servers:
+
+Nginx
+Apache HTTP Server
+
+Both should run simultaneously.
+
+Step 1: Create a Compose file
+vi compose.yaml
+
+Add:
+
+services:
+ 
+  nginx:
+    image: nginx:latest
+    container_name: nginx-container
+    ports:
+      - "8081:80"
+ 
+  apache:
+    image: httpd:latest
+    container_name: apache-container
+    ports:
+      - "8082:80"
+Step 2: Start both containers
+docker compose up -d
+
+Docker Compose will:
+
+Pull the required images if they are not available locally.
+Create the containers.
+Configure the default application network.
+Start both services.
+
+Docker documents this approach for managing multiple services from one Compose file.
+
+Step 3: Verify
+docker ps
+
+Expected containers:
+
+nginx-container
+apache-container
+Step 4: Open both websites
+
+Nginx:
+
+http://localhost:8081
+
+Apache:
+
+http://localhost:8082
+
+Both should display their default web pages.
+
+Step 5: Stop both containers
+docker compose down
+
+Key teaching point:
+
+We created and managed two containers using one YAML file and one command.
+
+8. Docker Compose with Volumes
+
+Since your students have already learnt Docker Volumes, this is a useful way to connect the two topics.
+
+Example:
+
+services:
+  webserver:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - webdata:/usr/share/nginx/html
+ 
+volumes:
+  webdata:
+
+Explanation:
+
+webserver: Service name
+image: Docker image
+ports: Port mapping
+volumes: Mounts persistent storage
+webdata: Named Docker volume
+
+This example mounts an initially empty named volume at Nginx's default document directory. Docker may populate it with existing files from the image when creating the volume.
+
+A named volume can retain its data after the container is removed.
+
+For example:
+
+docker compose down
+
+Normally preserves named volumes.
+
+However:
+
+docker compose down -v
+
+Also removes the named volumes declared by the Compose project.
+
+This is useful for explaining the relationship between containers and persistent storage.
+
+9. Important Docker Compose Commands
+Command	Purpose
+docker compose up	Create and start services
+docker compose up -d	Run services in background
+docker compose down	Stop and remove services
+docker compose ps	Show service containers
+docker compose logs	Display logs
+docker compose stop	Stop services
+docker compose start	Start existing services
+docker compose restart	Restart services
+docker compose config	Validate and display configuration
+docker compose up --build -d	Build images and start services
+
+These commands are part of the documented Docker Compose workflow.
+
+10. Explain Docker Compose Architecture
+
+When students execute:
+
+docker compose up -d
+
+The process is:
+
+Docker Compose reads compose.yaml.
+It identifies the defined services.
+It prepares images, networks and volumes as required.
+It creates the containers.
+It starts the application services.
+
+By default, Compose creates a network for the project, allowing services to discover one another by service name.
+
+For example, if your Compose file defines:
+
+services:
+  backend:
+    image: my-backend
+ 
+  database:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+
+The backend can use the hostname:
+
+database
+
+to reach the MySQL service over the Compose network, assuming the backend application is configured to connect to MySQL.
+
+The password shown here is for classroom demonstration only. Use secrets or external configuration for real deployments.
+
+11. How to Explain Docker Compose in an Interview
+
+Question: What is Docker Compose?
+
+Answer:
+
+"Docker Compose is a tool that allows us to define and manage multi-container Docker applications using a YAML configuration file. We can configure services, networks, volumes and ports in one file and start the entire application using the docker compose up command."
+
+Question: What is the difference between Dockerfile and Docker Compose?
+
+Answer:
+
+A Dockerfile defines how to build a Docker image.
+
+A Docker Compose file defines how to run and manage application services, including containers built from Dockerfiles.
+
+Question: Can Docker Compose build images?
+
+Yes.
+
+Example:
+
+services:
+  application:
+    build: .
+    ports:
+      - "8080:8080"
+
+Here, build: . tells Docker Compose to build an image using the build context in the current directory.
+
+
+After Docker Volumes, teach this sequence:
+Docker Volumes ✅
+Docker Registry
+
+
+1. What Is Docker Registry?
+
+Docker Registry is a storage and distribution system used to store, manage and share Docker images.
+
+It allows developers to upload Docker images and download them whenever needed.
+
+In simple words:
+
+Docker Registry is like a storage server where Docker images are kept so that developers and servers can access them.
+
+Docker uses two important operations:
+
+Push: Upload an image to a registry.
+Pull: Download an image from a registry.
+
+A registry can store images with different version tags
+
+
+Multi-stage Dockerfile
+Docker Swarm
+Kubernetes Introduction
+
+
+docker --name centos1 run -d -it centos:7 /bin/bash
+docker --name centos12 run -d -it centos:7 /bin/bash
+
+
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' container1

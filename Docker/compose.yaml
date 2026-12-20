@@ -1,0 +1,11 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: Devops-nginx
+    ports:
+      - "8080:80"
+  apcahe:
+     image: httpd:latest
+     container_name: Devops-httpd
+     ports:
+       - "8090:80"
