@@ -1507,6 +1507,63 @@ http://localhost:8080/student-demo-app/
 
 ==================================================   Docker Swarm =====================================
 
+1. What Is Docker Swarm?
+
+Docker Swarm is Docker's built-in container orchestration solution.
+
+It allows us to manage multiple Docker servers as a single cluster.
+
+Example:
+
+Suppose your Tomcat application receives thousands of requests.
+
+Instead of running one container, Docker Swarm can run multiple replicas of the application across different servers.
+
+Important Concepts
+Component	Description
+Manager Node	Controls the Docker Swarm cluster
+Worker Node	Runs application containers
+Service	Defines the application and desired configuration
+Task	A container instance managed by Swarm
+Replica	A running copy of the application
+Overlay Network	Connects containers across Docker nodes
+Routing Mesh	Distributes incoming traffic to service tasks
+2. Docker Swarm Architecture
+
+Consider three servers:
+
+Server	Role	IP Address
+Server 1	Manager	192.168.1.10
+Server 2	Worker 1	192.168.1.11
+Server 3	Worker 2	192.168.1.12
+
+These IP addresses are examples. Replace them with your actual server IPs.
+
+The manager schedules service tasks across available nodes.
+
+Important: A manager can also run application containers by default.
+
+Created a Docker Swarm architecture diagram for your students using your Tomcat application example.
+
+It illustrates:
+
+Manager node: Controls the Swarm cluster.
+Worker nodes: Run application containers.
+3 replicas: Three instances of your Tomcat application.
+Load balancing: Routing mesh distributes incoming requests.
+Self-healing: Swarm replaces failed tasks.
+Scaling: Increase or decrease replicas.
+
+Classroom example:
+
+docker swarm init
+ 
+docker service create --name student-app \
+  --replicas 3 \
+  -p 8080:8080 \
+  student-demo:v1
+
+Key takeaway: Docker Swarm manages application containers across multiple servers, providing scaling, load balancing, and self-healing.
 
 
 Kubernetes Introduction
