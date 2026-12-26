@@ -1197,8 +1197,318 @@ Pull: Download an image from a registry.
 A registry can store images with different version tags
 
 
-Multi-stage Dockerfile
-Docker Swarm
+================================================== Multi-stage Dockerfile ===================================
+
+Docker Multi-Stage Build: Step-by-Step Practical for Students
+
+We'll use:
+
+Stage 1: Maven + Java 17 to build the WAR file.
+Stage 2: Apache Tomcat 9 + Java 17 to run the application.
+Application: student-demo-app
+Port: 8080
+
+Your current Dockerfile uses CentOS 7, which is end-of-life, and downloads Tomcat with certificate verification disabled. For classroom training, I recommend using the official Tomcat image instead.
+
+Step 1: Create the Project Structure
+
+Open Command Prompt or PowerShell.
+
+cd C:\Devops\DevOps\Docker
+ 
+mkdir multi-stage-demo
+ 
+cd multi-stage-demo
+
+If the directory already exists, simply navigate into it.
+
+Create the following structure:
+
+multi-stage-demo/
+│
+├── Dockerfile
+├── pom.xml
+│
+└── src/
+    └── main/
+        └── webapp/
+            └── index.jsp
+
+Important: Place index.jsp inside src/main/webapp/. Maven uses this location when packaging WAR applications.
+
+Step 2: Create pom.xml
+
+Create a file named pom.xml in the project root.
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ 
+    <modelVersion>4.0.0</modelVersion>
+ 
+    <groupId>com.training</groupId>
+    <artifactId>student-demo-app</artifactId>
+    <version>1.0</version>
+ 
+    <packaging>war</packaging>
+ 
+    <name>Student Demo App</name>
+ 
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+ 
+    <dependencies>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+ 
+    <build>
+        <finalName>student-demo-app</finalName>
+ 
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+        </plugins>
+    </build>
+ 
+</project>
+ 
+Explain to students
+Configuration	Purpose
+groupId	Identifies the project group
+artifactId	Identifies the application
+version	Application version
+packaging=war	Generates a WAR file
+javax.servlet-api	Provides Servlet API classes
+scope=provided	Tomcat supplies the Servlet API at runtime
+finalName	Controls the generated WAR filename
+
+Expected artifact:
+
+student-demo-app.war
+Step 3: Create index.jsp
+
+Create:
+
+src/main/webapp/index.jsp
+ 
+
+Add:
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Training Demo</title>
+</head>
+<body>
+ 
+<h1>Welcome to Tomcat Deployment Demo</h1>
+ 
+<h2>Successfully deployed WAR on Apache Tomcat</h2>
+ 
+<p>
+Application built using Maven and deployed on Tomcat Server.
+</p>
+ 
+<p>
+Current Time:
+<%= new java.util.Date() %>
+</p>
+ 
+</body>
+</html>
+Explain to students
+
+This is a simple Java web application.
+
+When students access the application:
+
+The browser sends an HTTP request.
+Apache Tomcat receives the request.
+Tomcat processes index.jsp.
+The JSP displays the current server time.
+Tomcat returns the generated HTML to the browser.
+Step 4: Create the Multi-Stage Dockerfile
+
+Create a file named Dockerfile.
+
+Complete Working Dockerfile
+# ==========================================
+# STAGE 1: BUILD APPLICATION
+# ==========================================
+ 
+FROM maven:3.9-eclipse-temurin-17 AS build
+ 
+WORKDIR /app
+ 
+# Copy Maven configuration
+COPY pom.xml .
+ 
+# Copy application source
+COPY src ./src
+ 
+# Build WAR file
+RUN mvn clean package -DskipTests
+ 
+ 
+# ==========================================
+# STAGE 2: RUN APPLICATION
+# ==========================================
+ 
+FROM tomcat:9.0-jdk17-temurin
+ 
+# Remove default applications
+RUN rm -rf /usr/local/tomcat/webapps/*
+ 
+# Copy WAR from build stage
+COPY --from=build \
+    /app/target/student-demo-app.war \
+    /usr/local/tomcat/webapps/student-demo-app.war
+ 
+# Expose Tomcat port
+EXPOSE 8080
+ 
+# Start Tomcat
+CMD ["catalina.sh", "run"]
+Step 5: Explain Stage 1 to Students
+First FROM instruction
+FROM maven:3.9-eclipse-temurin-17 AS build
+
+This creates the build stage.
+
+It contains:
+
+Maven
+Java JDK 17
+Tools required to build the application
+
+The name build identifies this stage.
+
+WORKDIR
+WORKDIR /app
+
+Creates or selects /app as the working directory.
+
+COPY
+COPY pom.xml .
+COPY src ./src
+
+Copies the project files into the build container.
+
+RUN
+RUN mvn clean package -DskipTests
+
+Maven packages the application into:
+
+/app/target/student-demo-app.war
+
+Teaching point: Stage 1 is responsible for building the application, not running Tomcat.
+
+Step 6: Explain Stage 2 to Students
+Second FROM instruction
+FROM tomcat:9.0-jdk17-temurin
+
+This starts a new stage using an Apache Tomcat image.
+
+It already contains:
+
+Java 17
+Apache Tomcat 9
+Tomcat startup scripts
+
+You don't need to install Java or download Tomcat manually.
+
+Remove default applications
+RUN rm -rf /usr/local/tomcat/webapps/*
+
+Removes applications from the deployment directory.
+
+Copy WAR file
+COPY --from=build \
+    /app/target/student-demo-app.war \
+    /usr/local/tomcat/webapps/student-demo-app.war
+
+This is the most important instruction in a multi-stage Dockerfile.
+
+It copies the generated WAR file from Stage 1 into Stage 2.
+
+It does not copy Maven, the source directory, or the entire build environment.
+
+Start Tomcat
+CMD ["catalina.sh", "run"]
+
+Starts Tomcat in the foreground so the container stays running.
+
+Step 7: Build the Docker Image
+
+Open PowerShell in the project directory:
+
+cd C:\Devops\DevOps\Docker\multi-stage-demo
+
+Run:
+
+docker build -t student-demo:v1 .
+
+Expected final build output will resemble:
+
+[build 1/5] FROM maven:3.9-eclipse-temurin-17
+[build 2/5] WORKDIR /app
+[build 3/5] COPY pom.xml .
+[build 4/5] COPY src ./src
+[build 5/5] RUN mvn clean package -DskipTests
+ 
+[stage-1 1/3] FROM tomcat:9.0-jdk17-temurin
+[stage-1 2/3] RUN rm -rf /usr/local/tomcat/webapps/*
+[stage-1 3/3] COPY --from=build ...
+ 
+exporting to image
+
+The exact output varies depending on Docker's cache and BuildKit version.
+
+Step 8: Check the Docker Image
+docker images
+
+Look for:
+
+student-demo   v1
+Step 9: Run the Docker Container
+docker run -d \
+  --name student-tomcat \
+  -p 8080:8080 \
+  student-demo:v1
+
+For Windows PowerShell, use this single-line command:
+
+docker run -d --name student-tomcat -p 8080:8080 student-demo:v1
+Check container status
+docker ps
+Check Tomcat logs
+docker logs student-tomcat
+
+Look for a successful Tomcat startup message.
+
+Step 10: Access the Application
+
+Open your browser:
+
+http://localhost:8080/student-demo-app/
+
+
+
+==================================================   Docker Swarm =====================================
+
+
+
 Kubernetes Introduction
 
 
